@@ -1,0 +1,7 @@
+# Copy to backend.hcl and fill in, then: terraform init -backend-config=backend.hcl
+# The state storage account/container are created once during bootstrap
+# (see the Deployment section of the root README).
+resource_group_name  = "beaverdam-tfstate-rg"
+storage_account_name = "beaverdamtfstate"
+container_name       = "tfstate"
+key                  = "dev.terraform.tfstate"

@@ -1,0 +1,11 @@
+output "api_url" { value = module.compute.api_url }
+output "web_url" { value = module.compute.web_url }
+output "acr_login_server" { value = module.registry.login_server }
+output "resource_group" { value = azurerm_resource_group.this.name }
+output "api_app_name" { value = module.compute.api_app_name }
+output "worker_app_name" { value = module.compute.worker_app_name }
+output "web_app_name" { value = module.compute.web_app_name }
+output "migrate_job_name" { value = module.compute.migrate_job_name }
+output "key_vault_uri" { value = module.keyvault.vault_uri }
+output "container_app_environment_name" { value = module.compute.container_app_environment_name }
+output "apps_identity_id" { value = module.compute.apps_identity_id }

@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS tenants CASCADE;
+DROP FUNCTION IF EXISTS trigger_set_updated_at CASCADE;

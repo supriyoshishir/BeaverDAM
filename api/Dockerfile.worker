@@ -1,0 +1,38 @@
+# syntax=docker/dockerfile:1
+#
+# The worker performs image processing (thumbnails/conversions) via libvips and
+# video work via ffmpeg, so unlike the API it cannot use a static/distroless
+# image. It is built with `-tags vips` (the govips/libvips code path) and runs on
+# Ubuntu with libvips + ffmpeg installed.
+
+# ── Build ─────────────────────────────────────────────────────────────────────
+FROM golang:1.22-bookworm AS builder
+WORKDIR /app
+
+# libvips headers are required to compile the govips cgo bindings.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libvips-dev build-essential pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+# govips is an optional dependency used only under the `vips` build tag, so it is
+# not in go.mod by default — add it before building the worker image.
+RUN go get github.com/davidbyttow/govips/v2@v2.15.0
+
+# cgo must be enabled for govips/libvips.
+RUN CGO_ENABLED=1 GOOS=linux go build -tags vips -trimpath -o /worker ./cmd/worker
+
+# ── Runtime ───────────────────────────────────────────────────────────────────
+FROM ubuntu:24.04
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libvips42 ffmpeg ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 worker
+
+COPY --from=builder /worker /usr/local/bin/worker
+EXPOSE 8081
+USER worker
+ENTRYPOINT ["/usr/local/bin/worker"]

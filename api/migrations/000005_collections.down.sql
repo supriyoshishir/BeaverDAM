@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS collection_assets CASCADE;
+DROP TABLE IF EXISTS collections CASCADE;

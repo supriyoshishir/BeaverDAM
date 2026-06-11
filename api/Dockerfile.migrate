@@ -1,0 +1,8 @@
+# syntax=docker/dockerfile:1
+# One-shot migration runner: golang-migrate CLI + the SQL migration files.
+# Run as a Container Apps Job inside the VNet so it can reach the private DB.
+#   migrate -path /migrations -database "$DATABASE_URL" up
+FROM migrate/migrate:v4.17.0
+COPY migrations /migrations
+# migrate/migrate is alpine-based and ships /bin/sh, so the job can expand
+# $DATABASE_URL at runtime. Entrypoint stays `migrate`.

@@ -1,0 +1,11 @@
+# Build artifacts / local files not needed in the image.
+bin/
+*.test
+*.out
+coverage.txt
+.env
+.env.*
+README.md
+Dockerfile*
+.dockerignore
+.git
